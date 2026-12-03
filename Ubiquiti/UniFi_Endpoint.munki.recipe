@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Comment</key>
+	<string>Created with Recipe Robot v2.5.0 (https://github.com/homebysix/recipe-robot)</string>
+	<key>Description</key>
+	<string>Downloads the latest version of UniFi Endpoint and imports it into Munki.</string>
+	<key>Identifier</key>
+	<string>com.github.wycomco.munki.UniFiEndpoint</string>
+	<key>Input</key>
+	<dict>
+		<key>MUNKI_REPO_SUBDIR</key>
+		<string>apps/%NAME%</string>
+		<key>NAME</key>
+		<string>UniFi Endpoint</string>
+		<key>pkginfo</key>
+		<dict>
+			<key>blocking_applications</key>
+			<array>
+				<string>UniFi Endpoint</string>
+				<string>Identity</string>
+			</array>
+			<key>catalogs</key>
+			<array>
+				<string>testing</string>
+			</array>
+			<key>category</key>
+			<string>Remote Access</string>
+			<key>description</key>
+			<string>Ubiquiti's UniFi Endpoint client gives users one-click access to their organization's Wi-Fi, VPN and UniFi Access door entry, set up through their UniFi Identity account.</string>
+			<key>developer</key>
+			<string>Ubiquiti Inc.</string>
+			<key>display_name</key>
+			<string>UniFi Endpoint</string>
+			<key>name</key>
+			<string>%NAME%</string>
+			<key>postinstall_script</key>
+			<string>#!/bin/bash
+
+APP_NAME="UniFi Endpoint"
+BUNDLE_ID="com.ui.uid.standard-desktop"
+CACHE_PARENT_DIR="Library/Application Support/com.ui.uid.standard-desktop"
+KEY="autoCheckForUpdates"
+
+# Determine the console user
+CONSOLE_USER=$(stat -f%Su /dev/console)
+
+if [[ "$CONSOLE_USER" == "root" || -z "$CONSOLE_USER" ]]; then
+	echo "No GUI user logged in. Exiting."
+	exit 0
+fi
+
+CONSOLE_UID=$(id -u "$CONSOLE_USER")
+USER_HOME=$(dscl . -read /Users/$CONSOLE_USER NFSHomeDirectory | awk '{print $2}')
+USER_CACHE_DIR="$USER_HOME/$CACHE_PARENT_DIR"
+
+# Check for existing configuration for the console user
+FOUND_CACHE=$(find "$USER_CACHE_DIR" -maxdepth 1 -type d -name "user_cache_*" 2&gt;/dev/null)
+
+if [[ -z "$FOUND_CACHE" ]]; then
+	echo "No UniFi Endpoint configuration found for user '$CONSOLE_USER'."
+
+	if pgrep -x "$APP_NAME" &gt;/dev/null 2&gt;&amp;1; then
+		echo "Attempting to quit '$APP_NAME' via AppleScript as user '$CONSOLE_USER'..."
+		sudo -u "$CONSOLE_USER" osascript &lt;&lt;EOF
+			tell application id "$BUNDLE_ID" to quit
+EOF
+
+		sleep 3
+
+		# Force kill if still running
+		if pgrep -x "$APP_NAME" &gt;/dev/null 2&gt;&amp;1; then
+			echo "'$APP_NAME' still running, forcing termination..."
+			sudo -u "$CONSOLE_USER" killall "$APP_NAME" 2&gt;/dev/null
+		fi
+	else
+		echo "'$APP_NAME' not running; nothing to do."
+	fi
+else
+	echo "Configuration exists for user '$CONSOLE_USER'. Leaving app running."
+fi
+
+# Apply the autoCheckForUpdates=0 setting for all users in their plist
+
+for USER in $(dscl . list /Users | grep -v "^_\|daemon\|nobody\|root\|Guest"); do
+	PLIST="/Users/$USER/Library/Preferences/com.ui.uid.standard-desktop.plist"
+
+	[[ ! -f "$PLIST" ]] &amp;&amp; continue
+
+	/usr/libexec/PlistBuddy -c "Print :$KEY" "$PLIST" &gt;/dev/null 2&gt;&amp;1
+	if [[ $? -eq 0 ]]; then
+		CURRENT=$(/usr/libexec/PlistBuddy -c "Print :$KEY" "$PLIST")
+		if [[ "$CURRENT" != "0" ]]; then
+			/usr/libexec/PlistBuddy -c "Set :$KEY 0" "$PLIST"
+		fi
+	else
+		/usr/libexec/PlistBuddy -c "Add :$KEY integer 0" "$PLIST"
+	fi
+done
+
+exit 0
+	</string>
+			<key>unattended_install</key>
+			<true/>
+			<key>unattended_uninstall</key>
+			<true/>
+		</dict>
+	</dict>
+	<key>MinimumVersion</key>
+	<string>2.3</string>
+	<key>ParentRecipe</key>
+	<string>com.github.wycomco.download.UniFiEndpoint</string>
+	<key>Process</key>
+	<array>
+		<dict>
+			<key>Arguments</key>
+			<dict>
+				<key>pkg_path</key>
+				<string>%pathname%</string>
+				<key>repo_subdirectory</key>
+				<string>%MUNKI_REPO_SUBDIR%</string>
+			</dict>
+			<key>Processor</key>
+			<string>MunkiImporter</string>
+		</dict>
+	</array>
+</dict>
+</plist>
