@@ -3,21 +3,23 @@
 <plist version="1.0">
 <dict>
 	<key>Description</key>
-	<string>Imports the latest update build of ARCHICAD into munki which has been downloaded by its parent based on the override-able parameters: MAJOR_VERSION, LOCALIZATION, and RELEASE_TYPE
+	<string>Imports the latest update build of ARCHICAD into Munki based on the override-able parameters: MAJOR_VERSION, LOCALIZATION, RELEASE_TYPE, ARCHITECTURE, and DOWNLOAD_SITE.
 The installation target can be changed by setting INSTALL_DIR to a different location. Useful e.g. if multiple language versions should be available on a Mac.
 
-MAJOR_VERSION options include:  24, 25, 26, 27, 28, 29 (GRAPHISOFT actively supports the current and two previous versions)
-LOCALIZATION options include:  INT (international english, part of many other licenses), AUS, AUT, BRA, CHE, CHI, CZE, FIN, FRA, GER, GRE, HUN, ITA, JPN, KOR, NED, NOR, NZE, POL, POR, RUS, SPA, SWE, TAI, TUR, UKI, UKR, and USA
+MAJOR_VERSION options include:  27, 28, 29, 30 (GRAPHISOFT actively supports the current and two previous versions)
+LOCALIZATION options include:  INT (international english, part of many other licenses), AUS, AUT, BRA, CHI, CZE, FIN, FRA, GER, GRE, HUN, ITA, JPN, KOR, NED, NOR, NZE, POL, POR, RUS, SPA, SWE, TAI, TUR, UKI, UKR, and USA. CHE is no longer offered separately – use INT
 RELEASE_TYPE options include:  FULL (for full version), AC (full versions for older majors), SOLO, and START
-MINIMUM_OS_VERSION: AC 24: 10.13, AC 25: 10.15, AC 26: 11.3, AC 27: 12.6, AC 28: 12.6.7, AC 29: 14.0. These are the absolute minimum versions as stated by GRAPHISOFT. Some are listed as "untested but should run".
+MINIMUM_OS_VERSION: AC 26: 11.3, AC 27: 12.6, AC 28: 12.6.7, AC 29: 14.0, AC 30: 15.0. These are the absolute minimum versions as stated by GRAPHISOFT. Some are listed as "untested but should run".
 ARCHITECTURE:  INTEL or ARM, falls back to INTEL
-</string>
+DOWNLOAD_SITE:  (optional) Set to the matching Graphisoft site path (e.g. 'de-de'), leave empty to auto-detect and only specify if LOCALIZATION fails or is not in the supported list</string>
 	<key>Identifier</key>
 	<string>com.github.wycomco.munki.ARCHICADUpdate</string>
 	<key>Input</key>
 	<dict>
 		<key>ARCHITECTURE</key>
 		<string>INTEL</string>
+		<key>DOWNLOAD_SITE</key>
+		<string></string>
 		<key>INSTALL_DIR</key>
 		<string>/Applications/GRAPHISOFT/ARCHICAD %MAJOR_VERSION%</string>
 		<key>LOCALIZATION</key>

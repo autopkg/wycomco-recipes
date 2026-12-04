@@ -4,6 +4,7 @@
 Copyright 2019 Zack T (mlbz521)
 Fixed and ammended by jutonium for wycomco, copyright Aug 2020
 Updated to adhere to coding standards by jutonium for wycomco Jan 23
+Updated to use the regional download site per localization, Dec 2026
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -54,6 +55,14 @@ class ARCHICADUpdatesProcessor(URLGetter):
             "required": False,
             "description": "INTEL or ARM, falls back to INTEL if not set.",
         },
+        "download_site": {
+            "required": False,
+            "description": (
+                "Graphisoft site path whose download list contains the "
+                "requested localization, e.g. 'en-gs' for INT or 'de-de' for "
+                "GER. Derived from localization if not set."
+            ),
+        },
     }
     # Amended to output build number and version (jutonium)
     output_variables = {
@@ -70,12 +79,52 @@ class ARCHICADUpdatesProcessor(URLGetter):
 
     description = __doc__
 
+    # Each regional Graphisoft site only lists the builds of its own
+    # localization. Verified 2026-12-04.
+    # CHE is not listed: the Swiss sites (de-ch, fr-ch, it-ch) only offer INT.
+    SITE_FOR_LOCALIZATION = {
+        "INT": "en-gs",
+        "AUS": "en-au",
+        "AUT": "de-at",
+        "BRA": "pt-br",
+        "CHI": "en-cn",
+        "CZE": "en-cz",
+        "FIN": "en-fi",
+        "FRA": "fr-fr",
+        "GER": "de-de",
+        "GRE": "en-gr",
+        "HUN": "hu-hu",
+        "ITA": "it-it",
+        "JPN": "ja-jp",
+        "KOR": "ko-kr",
+        "NED": "en-nl",
+        "NOR": "en-no",
+        "NZE": "en-nz",
+        "POL": "en-pl",
+        "POR": "pt-pt",
+        "RUS": "en-ru",
+        "SPA": "es-es",
+        "SWE": "en-se",
+        "TAI": "zh-tw",
+        "TUR": "en-tr",
+        "UKI": "en-gb",
+        "UKR": "en-ua",
+        "USA": "en-us",
+    }
+
+    @staticmethod
+    def _extract_json(response, attribute):
+        """Extract and parse a JSON attribute embedded in the page."""
+        match = re.search(rf":{attribute}='(.*)'", response.decode("utf-8"))
+        if not match:
+            raise ProcessorError(
+                f"Unable to find '{attribute}' data on the download page."
+            )
+        return json.loads(match.group(1))
+
     def _get_category_id(self, response):
         """Extract and return the category ID for updates."""
-        json_response = re.search(
-            r":categories='(.*)'", response.decode("utf-8")
-        ).group(1)
-        json_data = json.loads(json_response)
+        json_data = self._extract_json(response, "categories")
 
         for json_object in json_data:
             if json_object.get("slug") == "update":
@@ -85,10 +134,7 @@ class ARCHICADUpdatesProcessor(URLGetter):
 
     def _get_platform_id(self, response, architecture):
         """Extract and return the platform ID for the architecture."""
-        json_response = re.search(
-            r":platforms='(.*)'", response.decode("utf-8")
-        ).group(1)
-        json_data = json.loads(json_response)
+        json_data = self._extract_json(response, "platforms")
 
         if architecture == "INTEL":
             slug = "mac-intel-processor"
@@ -107,10 +153,21 @@ class ARCHICADUpdatesProcessor(URLGetter):
 
     def _find_available_builds(self, response, criteria):
         """Find and return available builds matching the criteria."""
-        json_response = re.search(
-            r":downloads='(.*)'", response.decode("utf-8")
-        ).group(1)
-        json_data = json.loads(json_response)
+        json_data = self._extract_json(response, "downloads")
+
+        locales = {
+            json_object.get("locale")
+            for json_object in json_data
+            if isinstance(json_object, dict)
+        }
+        if criteria["localization"] not in locales:
+            found = ", ".join(sorted(filter(None, locales))) or "none"
+            raise ProcessorError(
+                f"Localization '{criteria['localization']}' is not offered on "
+                f"site '{criteria['site']}' (found: {found}). Set "
+                "'download_site' to the matching Graphisoft site path."
+            )
+
         available_builds = {}
 
         for json_object in json_data:
@@ -155,14 +212,26 @@ class ARCHICADUpdatesProcessor(URLGetter):
         release_type = self.env.get("release_type")
         architecture = self.env.get("ARCHITECTURE", "INTEL")
 
+        site = self.env.get("download_site") or self.SITE_FOR_LOCALIZATION.get(
+            localization
+        )
+        if not site:
+            raise ProcessorError(
+                f"No download site known for localization '{localization}'. "
+                "Set 'download_site' to the matching Graphisoft site path "
+                "(e.g. 'de-de')."
+            )
+        self.output(f"Using download site: {site}")
+
         response = self.download(
-            "https://graphisoft.com/de-de/downloads?section=update"
+            f"https://www.graphisoft.com/{site}/downloads/?section=update"
         )
 
         category_id = self._get_category_id(response)
         platform_id = self._get_platform_id(response, architecture)
 
         criteria = {
+            "site": site,
             "category_id": category_id,
             "platform_id": platform_id,
             "major_version": major_version,
@@ -172,7 +241,7 @@ class ARCHICADUpdatesProcessor(URLGetter):
         available_builds = self._find_available_builds(response, criteria)
 
         if available_builds:
-            build = sorted(available_builds.keys())[-1]
+            build = max(available_builds, key=int)
             version = f"{major_version}.0.0.{build}"
             url = available_builds[build]
             self._set_output_variables(url, build, version, architecture)
