@@ -101,6 +101,13 @@ done
 
 exit 0
 	</string>
+			<key>postuninstall_script</key>
+			<string>#!/bin/bash
+HELPER_LABEL="com.ui.uid.standard-desktop.privilegedtool"
+/bin/launchctl bootout "system/$HELPER_LABEL" 2&gt;/dev/null
+/bin/rm -f "/Library/LaunchDaemons/$HELPER_LABEL.plist" "/Library/PrivilegedHelperTools/$HELPER_LABEL"
+exit 0
+	</string>
 			<key>unattended_install</key>
 			<true/>
 			<key>unattended_uninstall</key>
@@ -113,6 +120,15 @@ exit 0
 	<string>com.github.wycomco.download.UniFiEndpoint</string>
 	<key>Process</key>
 	<array>
+		<dict>
+			<key>Arguments</key>
+			<dict>
+				<key>dmg_path</key>
+				<string>%pathname%</string>
+			</dict>
+			<key>Processor</key>
+			<string>UniFiEndpointHelperScript</string>
+		</dict>
 		<dict>
 			<key>Arguments</key>
 			<dict>
