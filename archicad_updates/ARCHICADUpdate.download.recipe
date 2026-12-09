@@ -3,18 +3,21 @@
 <plist version="1.0">
 <dict>
 	<key>Description</key>
-	<string>Downloads the latest update build of ARCHICAD based on the override-able parameters: MAJOR_VERSION, LOCALIZATION, and RELEASE_TYPE
+	<string>Downloads the latest update build of ARCHICAD based on the override-able parameters: MAJOR_VERSION, LOCALIZATION, RELEASE_TYPE, ARCHITECTURE, and DOWNLOAD_SITE.
 
-MAJOR_VERSION options include:  24, 25, 26, 27, 28, 29 (GRAPHISOFT actively supports the current and two previous versions)
-LOCALIZATION options include:  INT (international english, part of many other licenses), AUS, AUT, BRA, CHE, CHI, CZE, FIN, FRA, GER, GRE, HUN, ITA, JPN, KOR, NED, NOR, NZE, POL, POR, RUS, SPA, SWE, TAI, TUR, UKI, UKR, and USA
+MAJOR_VERSION options include:  26, 27, 28, 29, 30 (GRAPHISOFT actively supports the current and two previous versions)
+LOCALIZATION options include:  INT (international english, part of many other licenses), AUS, AUT, BRA, CHI, CZE, FIN, FRA, GER, GRE, HUN, ITA, JPN, KOR, NED, NOR, NZE, POL, POR, RUS, SPA, SWE, TAI, TUR, UKI, UKR, and USA. CHE is no longer offered separately – use INT
 RELEASE_TYPE options include:  FULL (for full version), AC (full versions for older majors), SOLO, and START
-ARCHITECTURE:  INTEL or ARM, falls back to INTEL</string>
+ARCHITECTURE:  INTEL or ARM, falls back to INTEL
+DOWNLOAD_SITE:  (optional) Set to the matching Graphisoft site path (e.g. 'de-de'), leave empty to auto-detect and only specify if LOCALIZATION fails or is not in the supported list</string>
 	<key>Identifier</key>
 	<string>com.github.wycomco.download.ARCHICADUpdate</string>
 	<key>Input</key>
 	<dict>
 		<key>ARCHITECTURE</key>
 		<string>INTEL</string>
+		<key>DOWNLOAD_SITE</key>
+		<string></string>
 		<key>LOCALIZATION</key>
 		<string>INT</string>
 		<key>MAJOR_VERSION</key>
@@ -29,6 +32,8 @@ ARCHITECTURE:  INTEL or ARM, falls back to INTEL</string>
 		<dict>
 			<key>Arguments</key>
 			<dict>
+				<key>download_site</key>
+				<string>%DOWNLOAD_SITE%</string>
 				<key>localization</key>
 				<string>%LOCALIZATION%</string>
 				<key>major_version</key>
