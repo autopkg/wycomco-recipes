@@ -10,6 +10,14 @@
 	<string>com.github.wycomco.munki.BackblazeInstaller</string>
 	<key>Input</key>
 	<dict>
+		<key>BACKBLAZE_EMAIL</key>
+		<string>your@email.com</string>
+		<key>BACKBLAZE_GROUPID</key>
+		<string>your_group_id</string>
+		<key>BACKBLAZE_GROUPTOKEN</key>
+		<string>your_group_token</string>
+		<key>BACKBLAZE_REGION</key>
+		<string>your_region</string>
 		<key>MUNKI_REPO_SUBDIR</key>
 		<string>apps/%NAME%</string>
 		<key>NAME</key>
@@ -51,13 +59,19 @@
 INSTALLER_BIN="/tmp/Backblaze Installer.app/Contents/MacOS/bzinstall_mate"
 
 # Set Backblaze Business Backup variables for installation
-EMAIL="your@email.com"
-GROUPID="your_group_id"
-GROUPTOKEN="your_group_token"
-REGION="your_region" # eg. eu-central
+EMAIL="%BACKBLAZE_EMAIL%"
+GROUPID="%BACKBLAZE_GROUPID%"
+GROUPTOKEN="%BACKBLAZE_GROUPTOKEN%"
+REGION="%BACKBLAZE_REGION%"
+
+# Check installer
+if [[ ! -x "$INSTALLER_BIN" ]]; then
+    echo "Backblaze installer not found: $INSTALLER_BIN"
+    exit 1
+fi
 
 # Install Backblaze Business Backup
-"$INSTALLER_BIN" -nogui -createaccount_or_signinaccount $EMAIL $GROUPID $GROUPTOKEN $REGION
+"$INSTALLER_BIN" -nogui -createaccount_or_signinaccount "$EMAIL" "$GROUPID" "$GROUPTOKEN" "$REGION"
 
 INSTALL_EXIT_CODE=$?
 
