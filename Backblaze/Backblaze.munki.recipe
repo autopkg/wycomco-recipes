@@ -7,7 +7,7 @@
 	<key>Description</key>
 	<string>Downloads the latest version of Backblaze Installer and imports it into Munki.</string>
 	<key>Identifier</key>
-	<string>com.github.wycomco.munki.BackblazeInstaller</string>
+	<string>com.github.wycomco.munki.Backblaze</string>
 	<key>Input</key>
 	<dict>
 		<key>BACKBLAZE_EMAIL</key>
