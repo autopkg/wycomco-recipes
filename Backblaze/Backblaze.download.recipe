@@ -7,7 +7,7 @@
 	<key>Description</key>
 	<string>Downloads the latest version of Backblaze Installer.</string>
 	<key>Identifier</key>
-	<string>com.github.wycomco.download.BackblazeInstaller</string>
+	<string>com.github.wycomco.download.Backblaze</string>
 	<key>Input</key>
 	<dict>
 		<key>NAME</key>
