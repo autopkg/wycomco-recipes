@@ -36,25 +36,8 @@
 			<string>Backblaze</string>
 			<key>name</key>
 			<string>%NAME%</string>
-			<key>unattended_install</key>
-			<true/>
-			<key>unattended_uninstall</key>
-			<true/>
-		</dict>
-	</dict>
-	<key>MinimumVersion</key>
-	<string>2.3</string>
-	<key>ParentRecipe</key>
-	<string>com.github.wycomco.download.Backblaze</string>
-	<key>Process</key>
-	<array>
-		<dict>
-			<key>Arguments</key>
-			<dict>
-				<key>additional_pkginfo</key>
-				<dict>
-					<key>postinstall_script</key>
-					<string>#!/bin/zsh
+			<key>postinstall_script</key>
+			<string>#!/bin/zsh
 
 INSTALLER_BIN="/tmp/Backblaze Installer.app/Contents/MacOS/bzinstall_mate"
 
@@ -79,12 +62,19 @@ INSTALL_EXIT_CODE=$?
 rm -rf "/tmp/Backblaze Installer.app"
 
 exit $INSTALL_EXIT_CODE
-				</string>
-				</dict>
-			</dict>
-			<key>Processor</key>
-    		<string>MunkiPkginfoMerger</string>
+			</string>
+			<key>unattended_install</key>
+			<true/>
+			<key>unattended_uninstall</key>
+			<true/>
 		</dict>
+	</dict>
+	<key>MinimumVersion</key>
+	<string>2.3</string>
+	<key>ParentRecipe</key>
+	<string>com.github.wycomco.download.Backblaze</string>
+	<key>Process</key>
+	<array>
 		<dict>
 			<key>Arguments</key>
 			<dict>
