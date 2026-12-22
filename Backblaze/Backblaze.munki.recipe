@@ -75,22 +75,60 @@ exit $INSTALL_EXIT_CODE
 	<string>com.github.wycomco.download.Backblaze</string>
 	<key>Process</key>
 	<array>
-		<dict>
-			<key>Arguments</key>
-			<dict>
-				<key>additional_makepkginfo_options</key>
-				<array>
-					<string>--destinationpath=/tmp</string>
-					<string>--installer_type=copy_from_dmg</string>
-				</array>
-				<key>pkg_path</key>
-				<string>%pathname%</string>
-				<key>repo_subdirectory</key>
-				<string>%MUNKI_REPO_SUBDIR%</string>
-			</dict>
-			<key>Processor</key>
-			<string>MunkiImporter</string>
-		</dict>
+	    <dict>
+	        <key>Arguments</key>
+	        <dict>
+	            <key>input_plist_path</key>
+	            <string>%pathname%/Backblaze Installer.app/Contents/Info.plist</string>
+	            <key>plist_version_key</key>
+	            <string>CFBundleShortVersionString</string>
+	        </dict>
+	        <key>Processor</key>
+	        <string>Versioner</string>
+	    </dict>
+	    <dict>
+	        <key>Arguments</key>
+	        <dict>
+	            <key>additional_pkginfo</key>
+	            <dict>
+	                <key>version</key>
+	                <string>%version%</string>
+	                <key>installs</key>
+	                <array>
+	                    <dict>
+	                        <key>type</key>
+	                        <string>application</string>
+	                        <key>path</key>
+	                        <string>/Applications/Backblaze.app</string>
+	                        <key>CFBundleIdentifier</key>
+	                        <string>com.backblaze.Backblaze</string>
+	                        <key>CFBundleShortVersionString</key>
+	                        <string>%version%</string>
+	                        <key>version_comparison_key</key>
+	                        <string>CFBundleShortVersionString</string>
+	                    </dict>
+	                </array>
+	            </dict>
+	        </dict>
+	        <key>Processor</key>
+	        <string>MunkiPkginfoMerger</string>
+	    </dict>
+	    <dict>
+	        <key>Arguments</key>
+	        <dict>
+	            <key>additional_makepkginfo_options</key>
+	            <array>
+	                <string>--destinationpath=/tmp</string>
+	                <string>--installer_type=copy_from_dmg</string>
+	            </array>
+	            <key>pkg_path</key>
+	            <string>%pathname%</string>
+	            <key>repo_subdirectory</key>
+	            <string>%MUNKI_REPO_SUBDIR%</string>
+	        </dict>
+	        <key>Processor</key>
+	        <string>MunkiImporter</string>
+	    </dict>
 	</array>
 </dict>
 </plist>
