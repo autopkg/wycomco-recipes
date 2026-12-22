@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Comment</key>
+	<string>Created with Recipe Robot v2.5.0 (https://github.com/homebysix/recipe-robot)</string>
+	<key>Description</key>
+	<string>Downloads the latest version of Backblaze Installer and imports it into Munki.</string>
+	<key>Identifier</key>
+	<string>com.github.wycomco.munki.Backblaze</string>
+	<key>Input</key>
+	<dict>
+		<key>BACKBLAZE_EMAIL</key>
+		<string>your@email.com</string>
+		<key>BACKBLAZE_GROUPID</key>
+		<string>your_group_id</string>
+		<key>BACKBLAZE_GROUPTOKEN</key>
+		<string>your_group_token</string>
+		<key>BACKBLAZE_REGION</key>
+		<string>your_region</string>
+		<key>MUNKI_REPO_SUBDIR</key>
+		<string>apps/%NAME%</string>
+		<key>NAME</key>
+		<string>Backblaze</string>
+		<key>pkginfo</key>
+		<dict>
+			<key>catalogs</key>
+			<array>
+				<string>testing</string>
+			</array>
+			<key>description</key>
+			<string>Automatic backup for Macs and PCs, wherever you work. Backs up all user-generated data by default, so critical files don't get missed.</string>
+			<key>developer</key>
+			<string>Backblaze</string>
+			<key>display_name</key>
+			<string>Backblaze</string>
+			<key>name</key>
+			<string>%NAME%</string>
+			<key>postinstall_script</key>
+			<string>#!/bin/zsh
+
+INSTALLER_BIN="/tmp/Backblaze Installer.app/Contents/MacOS/bzinstall_mate"
+
+# Set Backblaze Business Backup variables for installation
+EMAIL="%BACKBLAZE_EMAIL%"
+GROUPID="%BACKBLAZE_GROUPID%"
+GROUPTOKEN="%BACKBLAZE_GROUPTOKEN%"
+REGION="%BACKBLAZE_REGION%"
+
+# Check installer
+if [[ ! -x "$INSTALLER_BIN" ]]; then
+    echo "Backblaze installer not found: $INSTALLER_BIN"
+    exit 1
+fi
+
+# Install Backblaze Business Backup
+"$INSTALLER_BIN" -nogui -createaccount_or_signinaccount "$EMAIL" "$GROUPID" "$GROUPTOKEN" "$REGION"
+
+INSTALL_EXIT_CODE=$?
+
+# Remove installer
+rm -rf "/tmp/Backblaze Installer.app"
+
+exit $INSTALL_EXIT_CODE
+			</string>
+			<key>unattended_install</key>
+			<true/>
+			<key>unattended_uninstall</key>
+			<true/>
+		</dict>
+	</dict>
+	<key>MinimumVersion</key>
+	<string>2.3</string>
+	<key>ParentRecipe</key>
+	<string>com.github.wycomco.download.Backblaze</string>
+	<key>Process</key>
+	<array>
+	    <dict>
+	        <key>Arguments</key>
+	        <dict>
+	            <key>input_plist_path</key>
+	            <string>%pathname%/Backblaze Installer.app/Contents/Info.plist</string>
+	            <key>plist_version_key</key>
+	            <string>CFBundleShortVersionString</string>
+	        </dict>
+	        <key>Processor</key>
+	        <string>Versioner</string>
+	    </dict>
+	    <dict>
+	        <key>Arguments</key>
+	        <dict>
+	            <key>additional_pkginfo</key>
+	            <dict>
+	                <key>version</key>
+	                <string>%version%</string>
+	                <key>installs</key>
+	                <array>
+	                    <dict>
+	                        <key>type</key>
+	                        <string>application</string>
+	                        <key>path</key>
+	                        <string>/Applications/Backblaze.app</string>
+	                        <key>CFBundleIdentifier</key>
+	                        <string>com.backblaze.Backblaze</string>
+	                        <key>CFBundleShortVersionString</key>
+	                        <string>%version%</string>
+	                        <key>version_comparison_key</key>
+	                        <string>CFBundleShortVersionString</string>
+	                    </dict>
+	                </array>
+	            </dict>
+	        </dict>
+	        <key>Processor</key>
+	        <string>MunkiPkginfoMerger</string>
+	    </dict>
+	    <dict>
+	        <key>Arguments</key>
+	        <dict>
+	            <key>additional_makepkginfo_options</key>
+	            <array>
+	                <string>--destinationpath=/tmp</string>
+	                <string>--installer_type=copy_from_dmg</string>
+	            </array>
+	            <key>pkg_path</key>
+	            <string>%pathname%</string>
+	            <key>repo_subdirectory</key>
+	            <string>%MUNKI_REPO_SUBDIR%</string>
+	        </dict>
+	        <key>Processor</key>
+	        <string>MunkiImporter</string>
+	    </dict>
+	</array>
+</dict>
+</plist>
